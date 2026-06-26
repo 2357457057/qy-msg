@@ -59,4 +59,9 @@ public class MsgClient {
     public void returnConnection(Connection connection) {
         pool.returnConnection(connection);
     }
+
+    @Override
+    public String toString() {
+        return "remote-name: " + config.name + " ,host: " + config.host + " ,port: " + config.port;
+    }
 }
