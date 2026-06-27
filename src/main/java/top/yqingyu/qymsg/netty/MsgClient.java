@@ -1,24 +1,13 @@
 package top.yqingyu.qymsg.netty;
 
-import io.netty.bootstrap.AbstractBootstrap;
 import io.netty.bootstrap.Bootstrap;
 import io.netty.channel.*;
-import io.netty.channel.nio.NioEventLoopGroup;
+import io.netty.channel.nio.NioIoHandler;
 import io.netty.channel.socket.nio.NioSocketChannel;
-import io.netty.util.Attribute;
-import io.netty.util.AttributeKey;
-import io.netty.util.concurrent.Promise;
 import top.yqingyu.common.utils.ThreadUtil;
-import top.yqingyu.common.utils.UUIDUtil;
 import top.yqingyu.qymsg.DataType;
-import top.yqingyu.qymsg.MsgTransfer;
 import top.yqingyu.qymsg.MsgType;
 import top.yqingyu.qymsg.QyMsg;
-
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicLong;
-import java.util.concurrent.atomic.AtomicReference;
 
 public class MsgClient {
     Bootstrap bootstrap;
@@ -37,7 +26,10 @@ public class MsgClient {
         client.HEART_BEAT.setFrom(config.name);
         client.pool = new ConnectionPool(client);
 
-        EventLoopGroup group = new NioEventLoopGroup(config.poolMax, ThreadUtil.createThFactoryC(config.name, config.threadName));
+        EventLoopGroup group = new MultiThreadIoEventLoopGroup(config.poolMax,
+                ThreadUtil.createThFactoryC(config.name, config.threadName),
+                NioIoHandler.newFactory()
+        );
         client.group = group;
         Bootstrap bootstrap = new Bootstrap();
         client.bootstrap = bootstrap;

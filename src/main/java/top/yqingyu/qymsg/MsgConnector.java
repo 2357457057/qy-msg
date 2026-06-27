@@ -37,8 +37,8 @@ public class MsgConnector implements Runnable {
         //最后一块拼图。
         if (list != null && list.size() + 1 == denominator) {
             list.add(qyMsg);
-            byte[] b = new byte[0];
-            AtomicReference<byte[]> buf = new AtomicReference<>();
+            var b = new byte[0];
+            var buf = new AtomicReference<byte[]>();
             buf.set(b);
             list.stream()
                     .sorted(Comparator.comparingInt(QyMsg::getNumerator))

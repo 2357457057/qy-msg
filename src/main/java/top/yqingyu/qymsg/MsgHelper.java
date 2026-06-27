@@ -13,7 +13,6 @@ import static top.yqingyu.qymsg.Dict.*;
 /**
  * @author YYJ
  * @version 1.0.0
- * @ClassNameMsgHelper
  * @description
  * @createTime 2022年09月02日 00:31:00
  */
@@ -23,7 +22,11 @@ public class MsgHelper {
     private static final Logger log = LoggerFactory.getLogger(MsgHelper.class);
 
     public static String gainMsg(QyMsg msg) {
-        return msg.getDataMap().getString(QYMSG, "");
+        Map<String, Object> dataMap = msg.getDataMap();
+        Object orDefault = dataMap.getOrDefault(QYMSG, "");
+        if (orDefault instanceof String s)
+            return s;
+        return String.valueOf(orDefault);
     }
 
     public static Object gainObjMsg(QyMsg msg) {
@@ -31,7 +34,11 @@ public class MsgHelper {
     }
 
     public static String gainMsgValue(QyMsg msg, String key) {
-        return msg.getDataMap().getString(key, "");
+        Map<String, Object> dataMap = msg.getDataMap();
+        Object orDefault = dataMap.getOrDefault(key, "");
+        if (orDefault instanceof String s)
+            return s;
+        return String.valueOf(orDefault);
     }
 
     public static Object gainMsgOBJ(QyMsg msg, String key) {

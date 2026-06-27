@@ -4,7 +4,8 @@ import io.netty.bootstrap.ServerBootstrap;
 import io.netty.bootstrap.ServerBootstrapConfig;
 import io.netty.channel.ChannelFuture;
 import io.netty.channel.EventLoopGroup;
-import io.netty.channel.nio.NioEventLoopGroup;
+import io.netty.channel.MultiThreadIoEventLoopGroup;
+import io.netty.channel.nio.NioIoHandler;
 import io.netty.channel.socket.nio.NioServerSocketChannel;
 import top.yqingyu.common.utils.ThreadUtil;
 import top.yqingyu.qymsg.MsgTransfer;
@@ -77,8 +78,12 @@ public class MsgServer {
         }
 
         public MsgServer build() throws Exception {
-            NioEventLoopGroup serverGroup = new NioEventLoopGroup(1, ThreadUtil.createThFactoryC("BOSS", "Th"));
-            NioEventLoopGroup clientGroup = new NioEventLoopGroup(msgServer.pool, ThreadUtil.createThFactoryC(msgServer.serverName, msgServer.threadName));
+            EventLoopGroup serverGroup = new MultiThreadIoEventLoopGroup(1,
+                    ThreadUtil.createThFactoryC("BOSS", "Th"),
+                    NioIoHandler.newFactory());
+            EventLoopGroup clientGroup = new MultiThreadIoEventLoopGroup(msgServer.pool,
+                    ThreadUtil.createThFactoryC(msgServer.serverName, msgServer.threadName),
+                    NioIoHandler.newFactory());
             ServerBootstrap serverBootstrap = new ServerBootstrap();
             serverBootstrap.group(serverGroup, clientGroup);
             serverBootstrap.channel(NioServerSocketChannel.class);

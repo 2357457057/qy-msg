@@ -17,7 +17,7 @@ import java.nio.ByteBuffer;
 import java.nio.channels.SocketChannel;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-import java.util.Hashtable;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import static top.yqingyu.qymsg.Dict.*;
@@ -47,59 +47,56 @@ public class MsgTransfer {
     public MsgEncoder msgEncoder;
     public MsgDecoder msgDecoder;
 
-    private static Hashtable<DataType, Byte> DATA_TYPE_2_CHAR;
-    private static Hashtable<Byte, DataType> CHAR_2_DATA_TYPE;
+    private static final Map<DataType, Byte> DATA_TYPE_2_CHAR;
+    private static final Map<Byte, DataType> CHAR_2_DATA_TYPE;
 
-    private static Hashtable<MsgType, Byte> MSG_TYPE_2_CHAR;
-    private static Hashtable<Byte, MsgType> CHAR_2_MSG_TYPE;
-    private static Hashtable<Byte, Boolean> SEGMENTATION_2_BOOLEAN;
-    private static Hashtable<Boolean, Byte> BOOLEAN_2_SEGMENTATION;
+    private static final Map<MsgType, Byte> MSG_TYPE_2_CHAR;
+    private static final Map<Byte, MsgType> CHAR_2_MSG_TYPE;
+    private static final Map<Byte, Boolean> SEGMENTATION_2_BOOLEAN;
+    private static final Map<Boolean, Byte> BOOLEAN_2_SEGMENTATION;
 
 
     protected static final String DICT = "AaBbCcDdEeFfGgHhIiJjKkLlMmNnOoPpQqRrSsTtUuVvWwXxYyZz1234567890";
 
     static {
-        //消息类型映射
-        {
-            MSG_TYPE_2_CHAR = new Hashtable<>();
-            MSG_TYPE_2_CHAR.put(MsgType.AC, "#".getBytes(StandardCharsets.UTF_8)[0]);
-            MSG_TYPE_2_CHAR.put(MsgType.HEART_BEAT, "&".getBytes(StandardCharsets.UTF_8)[0]);
-            MSG_TYPE_2_CHAR.put(MsgType.NORM_MSG, "%".getBytes(StandardCharsets.UTF_8)[0]);
-            MSG_TYPE_2_CHAR.put(MsgType.ERR_MSG, "=".getBytes(StandardCharsets.UTF_8)[0]);
+        MSG_TYPE_2_CHAR = Map.of(
+                MsgType.AC, (byte) '#',
+                MsgType.HEART_BEAT, (byte) '&',
+                MsgType.NORM_MSG, (byte) '%',
+                MsgType.ERR_MSG, (byte) '='
+        );
+        CHAR_2_MSG_TYPE = Map.of(
+                (byte) '#', MsgType.AC,
+                (byte) '&', MsgType.HEART_BEAT,
+                (byte) '%', MsgType.NORM_MSG,
+                (byte) '=', MsgType.ERR_MSG
+        );
 
-            CHAR_2_MSG_TYPE = new Hashtable<>();
-            MSG_TYPE_2_CHAR.forEach((a, b) -> {
-                CHAR_2_MSG_TYPE.put(b, a);
-            });
+        DATA_TYPE_2_CHAR = Map.of(
+                DataType.OBJECT, (byte) '=',
+                DataType.KRYO5, (byte) '!',
+                DataType.JSON, (byte) '%',
+                DataType.STRING, (byte) '&',
+                DataType.STREAM, (byte) '#',
+                DataType.FILE, (byte) ']'
+        );
+        CHAR_2_DATA_TYPE = Map.of(
+                (byte) '=', DataType.OBJECT,
+                (byte) '!', DataType.KRYO5,
+                (byte) '%', DataType.JSON,
+                (byte) '&', DataType.STRING,
+                (byte) '#', DataType.STREAM,
+                (byte) ']', DataType.FILE
+        );
 
-        }
-        //数据类型映射
-        {
-            DATA_TYPE_2_CHAR = new Hashtable<>();
-            DATA_TYPE_2_CHAR.put(DataType.OBJECT, "=".getBytes(StandardCharsets.UTF_8)[0]);
-            DATA_TYPE_2_CHAR.put(DataType.KRYO5, "!".getBytes(StandardCharsets.UTF_8)[0]);
-            DATA_TYPE_2_CHAR.put(DataType.JSON, "%".getBytes(StandardCharsets.UTF_8)[0]);
-            DATA_TYPE_2_CHAR.put(DataType.STRING, "&".getBytes(StandardCharsets.UTF_8)[0]);
-            DATA_TYPE_2_CHAR.put(DataType.STREAM, "#".getBytes(StandardCharsets.UTF_8)[0]);
-            DATA_TYPE_2_CHAR.put(DataType.FILE, "]".getBytes(StandardCharsets.UTF_8)[0]);
-
-            CHAR_2_DATA_TYPE = new Hashtable<>();
-            DATA_TYPE_2_CHAR.forEach((t, b) -> {
-                CHAR_2_DATA_TYPE.put(b, t);
-            });
-        }
-        //消息分片映射
-        {
-            SEGMENTATION_2_BOOLEAN = new Hashtable<>();
-            SEGMENTATION_2_BOOLEAN.put("+".getBytes(StandardCharsets.UTF_8)[0], true);
-            SEGMENTATION_2_BOOLEAN.put("-".getBytes(StandardCharsets.UTF_8)[0], false);
-
-            BOOLEAN_2_SEGMENTATION = new Hashtable<>();
-            SEGMENTATION_2_BOOLEAN.forEach((t, b) -> {
-                BOOLEAN_2_SEGMENTATION.put(b, t);
-            });
-
-        }
+        SEGMENTATION_2_BOOLEAN = Map.of(
+                (byte) '+', true,
+                (byte) '-', false
+        );
+        BOOLEAN_2_SEGMENTATION = Map.of(
+                true, (byte) '+',
+                false, (byte) '-'
+        );
     }
 
     private MsgTransfer() {
@@ -151,7 +148,7 @@ public class MsgTransfer {
 
 
     private byte[] getQyMsgBytes(byte[]... bytess) {
-        byte[] buf = new byte[0];
+        var buf = new byte[0];
 
         for (byte[] bytes : bytess) {
             buf = ArrayUtil.addAll(buf, getLength(bytes));
@@ -259,7 +256,7 @@ public class MsgTransfer {
 
         bytes = getQyMsgBytes(bytes);
 
-        ByteBuffer byteBuffer = ByteBuffer.allocate(bytes.length);
+        var byteBuffer = ByteBuffer.allocate(bytes.length);
         byteBuffer.put(bytes);
         byteBuffer.flip();
         socketChannel.write(byteBuffer);

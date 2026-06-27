@@ -54,7 +54,9 @@ public class MsgDecoder {
             headerBytes = IoUtil.readBytes3(socket, SEGMENTATION_INFO_LENGTH, runFlag);
             setSegmentInfo(parse, headerBytes);
             parse.putMsg(IoUtil.readBytes3(socket, parse.getBodySize(), runFlag));
-            log.debug("PartMsgId: {} the part {} of {}", parse.getPartition_id(), parse.getNumerator(), parse.getDenominator());
+            if (log.isDebugEnabled()) {
+                log.debug("PartMsgId: {} the part {} of {}", parse.getPartition_id(), parse.getNumerator(), parse.getDenominator());
+            }
             return connector.merger(parse);
         } else {
             switch (parse.getMsgType()) {
@@ -91,7 +93,9 @@ public class MsgDecoder {
             setSegmentInfo(parse, header);
             header = IoUtil.readBytes(socketChannel, parse.getBodySize());
             parse.putMsg(header);
-            log.debug("PartMsgId: {} the part {} of {}", parse.getPartition_id(), parse.getNumerator(), parse.getDenominator());
+            if (log.isDebugEnabled()) {
+                log.debug("PartMsgId: {} the part {} of {}", parse.getPartition_id(), parse.getNumerator(), parse.getDenominator());
+            }
             return connector.merger(parse);
         }
         MsgType msgType;

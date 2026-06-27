@@ -1,10 +1,7 @@
 package top.yqingyu.qymsg.netty;
 
 import io.netty.channel.*;
-import io.netty.util.AttributeKey;
 import top.yqingyu.qymsg.QyMsg;
-
-import java.util.concurrent.CountDownLatch;
 
 public class QyMsgClientHandler extends SimpleChannelInboundHandler<QyMsg> {
 

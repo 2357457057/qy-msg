@@ -18,14 +18,19 @@ public class ConnectionPool {
     private final LinkedBlockingQueue<Connection> CONNECT_QUEUE;
     private final ConcurrentHashMap<Integer, Connection> CONNECT_MAP;
     private final ReentrantLock genConnectionLock = new ReentrantLock();
-    final CyclicBarrier connBarrier = new CyclicBarrier(2);
+    /**
+     * 连接握手用：getConnection0 内赋值，pushConnection 内 complete。
+     * 替换原 {@code CyclicBarrier(2)}：避免 reset 时机敏感、单次失败污染后续握手、IO 线程悬空 await。
+     * 仅在 genConnectionLock 内赋值/清空；volatile 保证对 netty IO 线程可见。
+     */
+    private volatile CompletableFuture<Connection> connectFuture;
 
     ConnectionPool(MsgClient client) {
         this.config = client.config;
         this.client = client;
         CONNECT_QUEUE = new LinkedBlockingQueue<>();
         CONNECT_MAP = new ConcurrentHashMap<>(config.poolMax);
-        keep.start(this);
+        KeepAlive.start(this);
     }
 
     void putMsg(ChannelHandlerContext context, QyMsg msg) throws Exception {
@@ -45,8 +50,9 @@ public class ConnectionPool {
             return CONNECT_QUEUE.take();
         }
         if (take != null && take.isClosed()) {
-            CONNECT_MAP.clear();
-            CONNECT_QUEUE.clear();
+            // 修复原 bug：单条连接关闭只移除自身，不再 clear() 整池
+            CONNECT_MAP.remove(take.getHash());
+            CONNECT_QUEUE.remove(take);
             take = null;
         }
         if (take != null)
@@ -63,50 +69,59 @@ public class ConnectionPool {
         }
     }
 
-    void pushConnection(Connection connection) throws Exception {
+    void pushConnection(Connection connection) {
         CONNECT_MAP.put(connection.getHash(), connection);
-        CONNECT_QUEUE.add(connection);
-        connBarrier.await();
+        CompletableFuture<Connection> f = this.connectFuture;
+        if (f != null) {
+            f.complete(connection);
+        } else {
+            // 无人在等待（如 connectFuture 已被超时清空），回退到队列复用
+            CONNECT_QUEUE.add(connection);
+        }
     }
 
     private Connection getConnection0() throws Exception {
+        genConnectionLock.lock();
         try {
-            genConnectionLock.lock();
-            if (CONNECT_MAP.size() == config.poolMax) {
+            if (CONNECT_MAP.size() >= config.poolMax) {
                 return CONNECT_QUEUE.take();
             }
-            client.bootstrap.connect(config.host, config.port);
+            connectFuture = new CompletableFuture<>();
             try {
-                connBarrier.await(5, TimeUnit.SECONDS);
+                client.bootstrap.connect(config.host, config.port);
+                return connectFuture.get(5, TimeUnit.SECONDS);
             } catch (TimeoutException timeoutException) {
-                connBarrier.reset();
+                connectFuture.cancel(true);
                 throw new ConnectTimeOutException("connect time out");
+            } catch (ExecutionException executionException) {
+                // completeExceptionally 未被调用时不会触发；防御性包装
+                throw new ConnectTimeOutException(executionException.getCause());
             }
-            return CONNECT_QUEUE.take();
         } finally {
+            connectFuture = null;
             genConnectionLock.unlock();
         }
-
     }
 
-    static class keep implements Runnable {
+    static final class KeepAlive implements Runnable {
         private final ConcurrentHashMap<Integer, Connection> CONNECT_MAP;
         private final QyMsg HEART;
         private final long sleepTime;
 
-        keep(ConnectionPool pool) {
+        KeepAlive(ConnectionPool pool) {
             this.CONNECT_MAP = pool.CONNECT_MAP;
             sleepTime = Constants.noOpMaxTime / 1000_000L / 4 * 3;
             HEART = pool.client.HEART_BEAT;
         }
 
         static void start(ConnectionPool pool) {
-            Thread thread = new Thread(new keep(pool));
+            Thread thread = new Thread(new KeepAlive(pool));
             thread.setName("keep-live");
             thread.setDaemon(true);
             thread.start();
         }
 
+        @Override
         public void run() {
             while (!Thread.interrupted()) {
                 try {
@@ -119,13 +134,18 @@ public class ConnectionPool {
                                     c.write(HEART);
                                 }
                             } catch (Exception e) {
+                                logger.debug("keep-alive write failed, drop connection {}", i, e);
                                 CONNECT_MAP.remove(i);
                             } finally {
                                 c.getLock.unlock();
                             }
                         }
                     });
-                } catch (Exception ignore) {
+                } catch (InterruptedException ie) {
+                    Thread.currentThread().interrupt();
+                    return;
+                } catch (Exception e) {
+                    logger.debug("keep-alive iteration error", e);
                 }
             }
         }

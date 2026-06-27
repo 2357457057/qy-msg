@@ -38,7 +38,7 @@ public class MsgEncoder {
      * @description 消息组装
      */
     public ArrayList<byte[]> encode(QyMsg qyMsg) throws IOException {
-        ArrayList<byte[]> list = new ArrayList<>();
+        var list = new ArrayList<byte[]>();
         byte[] header = new byte[HEADER_LENGTH - BODY_LENGTH_LENGTH];
         header[MSG_TYPE_IDX] = MsgTransfer.MSG_TYPE_2_CHAR(qyMsg.getMsgType());
         header[DATA_TYPE_IDX] = MsgTransfer.DATA_TYPE_2_CHAR(qyMsg.getDataType());

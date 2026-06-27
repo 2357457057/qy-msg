@@ -45,6 +45,7 @@ public class KryoSerializer {
                     }
                 };
             } catch (Exception ignored) {
+                // 反射拿不到无参构造时回退到 Objenesis（StdInstantiatorStrategy），属预期路径
             }
 
             return ss.newInstantiatorOf(type);

@@ -10,7 +10,7 @@ import java.util.concurrent.locks.ReentrantLock;
 public class Connection {
     final ChannelHandlerContext ctx;
     private final int hash;
-    final LinkedBlockingQueue<QyMsg> MSG_QUEUE = new LinkedBlockingQueue<>();
+    final LinkedBlockingQueue<QyMsg> msgQueue = new LinkedBlockingQueue<>();
     final ReentrantLock getLock = new ReentrantLock();
     private volatile long activeTime = System.nanoTime();
     volatile boolean closed = false;
@@ -28,13 +28,13 @@ public class Connection {
 
     public QyMsg take() throws InterruptedException {
         activeTime = System.nanoTime();
-        return MSG_QUEUE.take();
+        return msgQueue.take();
     }
 
     public QyMsg take(long timeout) throws InterruptedException {
         try {
             activeTime = System.nanoTime();
-            return MSG_QUEUE.poll(timeout, TimeUnit.MILLISECONDS);
+            return msgQueue.poll(timeout, TimeUnit.MILLISECONDS);
         } finally {
             if (System.nanoTime() - activeTime >= timeout * 1_000_000) {
                 close();
@@ -64,7 +64,7 @@ public class Connection {
 
 
     void put(QyMsg msg) throws InterruptedException {
-        MSG_QUEUE.put(msg);
+        msgQueue.put(msg);
     }
 
     int getHash() {

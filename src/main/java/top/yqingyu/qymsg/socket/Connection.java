@@ -51,8 +51,9 @@ public class Connection {
         try {
             return futureTask.get(timeout, TimeUnit.MILLISECONDS);
         } catch (Exception e) {
+            // close() 关闭 socket 以解除子线程 read() 的阻塞；interrupt 兜底
             close();
-            thread.stop();
+            thread.interrupt();
             throw e;
         }
     }
