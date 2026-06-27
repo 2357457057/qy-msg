@@ -61,7 +61,7 @@ public class QyMsg implements Serializable {
     /**
      * 消息体
      */
-    private Map<String,Object> dataMap = new HashMap<>();
+    private HashMap<String,Object> dataMap = new HashMap<>();
     /**
      * 消息体长度
      */
@@ -144,11 +144,11 @@ public class QyMsg implements Serializable {
         return this.denominator;
     }
 
-    public Map<String, Object> getDataMap() {
+    public HashMap<String, Object> getDataMap() {
         return dataMap;
     }
 
-    public void setDataMap(Map<String, Object> dataMap) {
+    public void setDataMap(HashMap<String, Object> dataMap) {
         this.dataMap = dataMap;
     }
 
@@ -183,6 +183,9 @@ public class QyMsg implements Serializable {
     public QyMsg setDataMap(DataMap dataMap) {
         this.dataMap = dataMap;
         return this;
+    }
+    public HashMap<String, Object> Data() {
+        return this.dataMap;
     }
 
     public void setMsgType(MsgType msgType) {

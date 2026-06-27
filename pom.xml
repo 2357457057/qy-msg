@@ -10,6 +10,7 @@
         <version>2.0.0</version>
     </parent>
     <artifactId>QyMsg</artifactId>
+    <name>QyMsg</name>
     <version>${project.parent.version}</version>
     <description>Qy's message transfer protocol</description>
     <url>https://github.com/2357457057/qy-msg</url>
@@ -95,7 +96,7 @@
             <plugin>
                 <groupId>org.sonatype.central</groupId>
                 <artifactId>central-publishing-maven-plugin</artifactId>
-                <version>0.6.0</version>
+                <version>0.11.0</version>
                 <extensions>true</extensions>
                 <configuration>
                     <publishingServerId>central</publishingServerId>
@@ -154,6 +155,9 @@
                         </goals>
                     </execution>
                 </executions>
+                <configuration>
+                    <keyname>EE0DA689B30F81DD</keyname>
+                </configuration>
             </plugin>
 
         </plugins>
