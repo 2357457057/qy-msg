@@ -6,7 +6,6 @@ import top.yqingyu.common.utils.UUIDUtil;
 
 import java.io.Serializable;
 import java.util.HashMap;
-import java.util.Map;
 
 import static top.yqingyu.qymsg.Dict.MSG_ID;
 import static top.yqingyu.qymsg.Dict.QYMSG;
@@ -61,7 +60,7 @@ public class QyMsg implements Serializable {
     /**
      * 消息体
      */
-    private HashMap<String,Object> dataMap = new HashMap<>();
+    private DataMap dataMap = new DataMap();
     /**
      * 消息体长度
      */
@@ -144,12 +143,8 @@ public class QyMsg implements Serializable {
         return this.denominator;
     }
 
-    public HashMap<String, Object> getDataMap() {
+    public DataMap getDataMap() {
         return dataMap;
-    }
-
-    public void setDataMap(HashMap<String, Object> dataMap) {
-        this.dataMap = dataMap;
     }
 
     public void setDataType(DataType dataType) {
@@ -184,7 +179,7 @@ public class QyMsg implements Serializable {
         this.dataMap = dataMap;
         return this;
     }
-    public HashMap<String, Object> Data() {
+    public DataMap Data() {
         return this.dataMap;
     }
 

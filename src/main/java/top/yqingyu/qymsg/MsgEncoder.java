@@ -71,8 +71,10 @@ public class MsgEncoder {
         byte[] body;
         if (Objects.requireNonNull(qyMsg.getDataType()) == DataType.OBJECT) {
             body = IoUtil.objToSerializBytes(qyMsg.Data());
-        } else {
+        } else if (Objects.requireNonNull(qyMsg.getDataType()) == DataType.JSON) {
             body = JSON.toJSONBytes(qyMsg.Data());
+        } else {
+            body = KryoSerializer.INSTANCE.encode(qyMsg.Data());
         }
         OUT_OF_LENGTH_MSG_Encode(body, header, list);
     }

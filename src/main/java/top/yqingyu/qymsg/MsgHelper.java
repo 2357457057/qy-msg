@@ -22,11 +22,7 @@ public class MsgHelper {
     private static final Logger log = LoggerFactory.getLogger(MsgHelper.class);
 
     public static String gainMsg(QyMsg msg) {
-        Map<String, Object> dataMap = msg.getDataMap();
-        Object orDefault = dataMap.getOrDefault(QYMSG, "");
-        if (orDefault instanceof String s)
-            return s;
-        return String.valueOf(orDefault);
+        return msg.getDataMap().getString(QYMSG,"");
     }
 
     public static Object gainObjMsg(QyMsg msg) {
@@ -34,11 +30,7 @@ public class MsgHelper {
     }
 
     public static String gainMsgValue(QyMsg msg, String key) {
-        Map<String, Object> dataMap = msg.getDataMap();
-        Object orDefault = dataMap.getOrDefault(key, "");
-        if (orDefault instanceof String s)
-            return s;
-        return String.valueOf(orDefault);
+        return msg.getDataMap().getString(key,"");
     }
 
     public static Object gainMsgOBJ(QyMsg msg, String key) {

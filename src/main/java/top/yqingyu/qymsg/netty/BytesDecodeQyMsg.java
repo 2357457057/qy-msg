@@ -207,6 +207,8 @@ public class BytesDecodeQyMsg extends ByteToMessageDecoder {
         QyMsg qyMsg = ctxData.get("obj", QyMsg.class);
         if (Objects.requireNonNull(qyMsg.getDataType()) == DataType.OBJECT) {
             return qyMsg.setDataMap(IoUtil.deserializationObj(bytes, DataMap.class));
+        } else if (Objects.requireNonNull(qyMsg.getDataType()) == DataType.KRYO5) {
+            return qyMsg.setDataMap(KryoSerializer.INSTANCE.decode(bytes));
         }
         return qyMsg.setDataMap(JSON.parseObject(bytes, DataMap.class));
     }
