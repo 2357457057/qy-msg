@@ -109,6 +109,7 @@ public class KryoSerializer {
         kryo.addDefaultSerializer(UUID.class, new DefaultSerializers.UUIDSerializer());
         kryo.addDefaultSerializer(URI.class, new DefaultSerializers.URISerializer());
         kryo.addDefaultSerializer(Pattern.class, new DefaultSerializers.PatternSerializer());
+        ImmutableCollectionSerializers.registerSerializers(kryo);
         return kryo;
     }
 
